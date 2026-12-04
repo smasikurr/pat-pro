@@ -1,0 +1,40 @@
+{
+  "name": "pat-pro",
+  "version": "1.0.0",
+  "description": "PAT PRO - Bulk Seamless Pattern Studio",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "electron": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.patpro.studio",
+    "productName": "PAT PRO",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "patterns.js",
+      "palettes.js",
+      "app.js",
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAT_PRO — Seamless Vector Pattern Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo">◆</span>
+        <div>
+          <h1>PAT_PRO</h1>
+          <p class="subtitle">Seamless Microstock Vector &amp; Bulk Pattern Studio</p>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Studio Mode">
+        <button id="modeSingleBtn" class="mode-btn active" type="button">Single Studio</button>
+        <button id="modeBulkBtn" class="mode-btn" type="button">Bulk Generator</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="undoBtn" class="btn btn-secondary" type="button" title="Undo (Ctrl+Z)" disabled>↩ Undo</button>
+        <button id="redoBtn" class="btn btn-secondary" type="button" title="Redo (Ctrl+Y)" disabled>↪ Redo</button>
+        <button id="randomizeInStyleBtn" class="btn btn-secondary" type="button" title="Randomize colors, size, stroke, rotation, waviness, and aspect ratio while keeping current pattern">
+          ✨ Randomize In Style
+        </button>
+        <button id="randomizeBtn" class="btn btn-secondary" type="button" title="Randomize style, palette, and seed">
+          🎲 Randomize All
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Sidebar: Controls -->
+      <aside class="sidebar">
+        <!-- Pattern Category Tabs -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Pattern Style</h2>
+            <span id="patternCountBadge" class="badge">70</span>
+          </div>
+          <div id="categoryTabs" class="category-tabs" role="tablist"></div>
+          <div id="patternGrid" class="pattern-grid"></div>
+        </section>
+
+        <!-- Geometry & Wavy Sliders -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Geometry &amp; Hand-Drawn</h2>
+            <button id="reseedBtn" class="btn-link" type="button" title="New random seed for wavy perturbation">↻ New Seed</button>
+          </div>
+
+          <div class="control-group">
+            <label for="sizeSlider">Tile Size <span id="sizeVal" class="val-pill">80px</span></label>
+            <input id="sizeSlider" type="range" min="24" max="800" step="2" value="80" />
+          </div>
+
+          <div class="control-group">
+            <label for="aspectRatioSlider">Aspect Ratio (W:H) <span id="aspectRatioVal" class="val-pill">1.00×</span></label>
+            <input id="aspectRatioSlider" type="range" min="0.5" max="2.0" step="0.05" value="1" />
+          </div>
+
+          <div class="control-group">
+            <label for="strokeSlider">Stroke Weight <span id="strokeVal" class="val-pill">4px</span></label>
+            <input id="strokeSlider" type="range" min="1" max="24" step="0.5" value="4" />
+          </div>
+
+          <div class="control-group">
+            <label for="rotationSlider">Rotation <span id="rotationVal" class="val-pill">0°</span></label>
+            <input id="rotationSlider" type="range" min="0" max="360" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <label for="opacitySlider">Opacity <span id="opacityVal" class="val-pill">100%</span></label>
+            <input id="opacitySlider" type="range" min="10" max="100" step="1" value="100" />
+          </div>
+
+          <div class="control-group">
+            <label for="wavinessSlider">Waviness / Hand-Drawn <span id="wavinessVal" class="val-pill">0%</span></label>
+            <input id="wavinessSlider" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <label for="spacingSlider">Spacing / Gap <span id="spacingVal" class="val-pill">0px</span></label>
+            <input id="spacingSlider" type="range" min="0" max="60" step="2" value="0" />
+          </div>
+
+          <div class="control-group">
+            <label for="jitterSlider">Jitter / Irregularity <span id="jitterVal" class="val-pill">0%</span></label>
+            <input id="jitterSlider" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <label for="mergeTypeSelect">Merge / Hybrid Layer</label>
+            <select id="mergeTypeSelect" aria-label="Merge / Hybrid Layer">
+              <option value="">None</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="mergeOpacitySlider">Merge Opacity <span id="mergeOpacityVal" class="val-pill">50%</span></label>
+            <input id="mergeOpacitySlider" type="range" min="10" max="100" step="1" value="50" />
+          </div>
+
+          <div class="control-group">
+            <label for="mergeScaleSlider">Merge Scale <span id="mergeScaleVal" class="val-pill">1.00×</span></label>
+            <input id="mergeScaleSlider" type="range" min="0.25" max="2.0" step="0.05" value="1" />
+          </div>
+
+          <div class="control-group">
+            <label for="mergeOffsetXSlider">Merge Offset X <span id="mergeOffsetXVal" class="val-pill">0%</span></label>
+            <input id="mergeOffsetXSlider" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <label for="mergeOffsetYSlider">Merge Offset Y <span id="mergeOffsetYVal" class="val-pill">0%</span></label>
+            <input id="mergeOffsetYSlider" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <label for="mergeRotationSlider">Merge Rotation <span id="mergeRotationVal" class="val-pill">0°</span></label>
+            <input id="mergeRotationSlider" type="range" min="0" max="180" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <label for="mergeBlendSelect">Merge Blend Mode</label>
+            <select id="mergeBlendSelect" aria-label="Merge Blend Mode">
+              <option value="normal">Normal</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="overlay">Overlay</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Curated Palette & Custom Colors -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Color Palette</h2>
+            <button id="shuffleColorsBtn" class="btn-link" type="button" title="Shuffle current colors">⇄ Shuffle</button>
+          </div>
+
+          <div class="palette-controls">
+            <select id="paletteCategorySelect" aria-label="Palette Category"></select>
+            <select id="palettePresetSelect" aria-label="Palette Preset"></select>
+          </div>
+
+          <div class="color-pickers">
+            <label class="color-chip">
+              <span>Base</span>
+              <input id="colorBase" type="color" value="#ffffff" />
+            </label>
+            <label class="color-chip">
+              <span>Primary</span>
+              <input id="colorPrimary" type="color" value="#1e293b" />
+            </label>
+            <label class="color-chip">
+              <span>Accent</span>
+              <input id="colorAccent" type="color" value="#ef4444" />
+            </label>
+            <label class="color-chip">
+              <span>Highlight</span>
+              <input id="colorHighlight" type="color" value="#eab308" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Gemini AI Pattern -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Gemini AI Pattern</h2>
+            <button id="manageApiKeysBtn" class="btn-link" type="button">🔑 Manage API Keys</button>
+          </div>
+          <div class="ai-controls">
+            <input id="geminiPromptInput" type="text" placeholder="e.g. Botanical line art seamless tile" aria-label="Pattern Prompt" />
+            <button id="generateGeminiBtn" class="btn btn-primary" type="button">✨ Generate with Gemini</button>
+            <span id="geminiStatus" class="hint-text"></span>
+          </div>
+        </section>
+
+        <!-- Export Panel -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Export</h2>
+          </div>
+
+          <div class="export-options">
+            <label class="checkbox-row">
+              <input id="tileOnlyCheck" type="checkbox" />
+              <span>Export Seamless Tile Only (for Illustrator / Figma)</span>
+            </label>
+            <div class="artboard-row">
+              <label for="artboardSizeSelect">Artboard Size</label>
+              <select id="artboardSizeSelect">
+                <option value="1200">1200 × 1200 px</option>
+                <option value="2000">2000 × 2000 px</option>
+                <option value="4000">4000 × 4000 px (Microstock 4K)</option>
+                <option value="7680">7680 × 7680 px (8K Ultra)</option>
+                <option value="2560x1440">16:9 2K (2560 × 1440)</option>
+                <option value="3840x2160">16:9 4K (3840 × 2160)</option>
+                <option value="5120x2880">16:9 5K (5120 × 2880)</option>
+                <option value="7680x4320">16:9 8K (7680 × 4320)</option>
+                <option value="2560x1080">21:9 2K (2560 × 1080)</option>
+                <option value="3840x1620">21:9 4K (3840 × 1620)</option>
+                <option value="5120x2160">21:9 5K (5120 × 2160)</option>
+                <option value="7680x3240">21:9 8K (7680 × 3240)</option>
+                <option value="custom">Custom W × H</option>
+              </select>
+            </div>
+            <div id="customArtboardRow" class="custom-artboard-row hidden">
+              <input id="customWidthInput" type="number" min="100" max="10000" value="1600" aria-label="Custom Width" />
+              <span>×</span>
+              <input id="customHeightInput" type="number" min="100" max="10000" value="1200" aria-label="Custom Height" />
+              <span>px</span>
+              <button id="applyCustomArtboardBtn" class="btn btn-secondary" type="button">Apply</button>
+            </div>
+          </div>
+
+          <div class="export-buttons">
+            <button id="exportSvgBtn" class="btn btn-primary" type="button">⬇ Editable SVG</button>
+            <button id="exportPngBtn" class="btn btn-secondary" type="button">⬇ PNG</button>
+            <button id="exportJpgBtn" class="btn btn-secondary" type="button">⬇ JPG</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main Stage -->
+      <main class="stage">
+        <!-- Single Studio View -->
+        <div id="singleView" class="single-view">
+          <div class="canvas-toolbar">
+            <span id="activePatternLabel" class="status-pill">Checkerboard · 80px · Seed #1</span>
+            <span class="hint-text">100% Seamless Vector · Editable SVG Paths</span>
+          </div>
+          <div id="previewContainer" class="preview-container"></div>
+        </div>
+
+        <!-- Bulk Generator View -->
+        <div id="bulkView" class="bulk-view hidden">
+          <div class="bulk-toolbar">
+            <div class="bulk-controls-left">
+              <label for="bulkCountSelect">Variations:</label>
+              <select id="bulkCountSelect">
+                <option value="5">5 Unique</option>
+                <option value="10" selected>10 Unique</option>
+                <option value="20">20 Unique</option>
+                <option value="50">50 Unique</option>
+                <option value="100">100 Unique</option>
+                <option value="custom">Custom...</option>
+              </select>
+              <input id="bulkCustomCountInput" class="hidden" type="number" min="1" max="200" value="15" aria-label="Custom Variation Count" style="width: 68px;" />
+
+              <label for="bulkScopeSelect">Mode:</label>
+              <select id="bulkScopeSelect">
+                <option value="All">Mix All Styles</option>
+                <option value="CurrentPattern">Variations of Current Pattern</option>
+                <option value="Current">Current Category</option>
+              </select>
+
+              <button id="generateBulkBtn" class="btn btn-primary" type="button">⚡ Generate Batch</button>
+              <button id="bulkRandomInStyleBtn" class="btn btn-secondary" type="button">✨ Random In Style</button>
+              <button id="bulkRandomAllBtn" class="btn btn-secondary" type="button">🎲 Random All</button>
+              <button id="resetColorHistoryBtn" class="btn btn-secondary" type="button" title="Clear used color combinations from localStorage">↺ Reset History</button>
+            </div>
+
+            <div class="bulk-controls-right">
+              <select id="bulkFormatSelect" aria-label="Bulk Export Format">
+                <option value="svg">SVG (Editable)</option>
+                <option value="png">PNG (Raster)</option>
+                <option value="jpg">JPG (Raster)</option>
+              </select>
+              <button id="bulkDownloadBtn" class="btn btn-secondary" type="button">⬇ Bulk Download</button>
+            </div>
+          </div>
+
+          <p class="bulk-note">
+            Anti-similarity enabled: each variation uses a unique random seed, scale, rotation, stroke weight, waviness, and shuffled palette. Click any card to edit in Single Studio.
+          </p>
+
+          <div id="bulkGrid" class="bulk-grid"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script defer src="palettes.js"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="app.js"></script>
+  <!-- API Keys Modal -->
+  <div id="apiKeysModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiKeysModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="apiKeysModalTitle">🔑 Manage Gemini API Keys</h3>
+        <button id="closeApiKeysModalBtn" class="btn-link" type="button">✕ Close</button>
+      </div>
+      <p class="hint-text">Keys are stored locally in your browser. Multiple keys rotate automatically on rate-limit (429) or auth errors.</p>
+      <div class="modal-add-row">
+        <input id="newApiKeyInput" type="password" placeholder="Paste Gemini API Key..." aria-label="New Gemini API Key" />
+        <button id="addApiKeyBtn" class="btn btn-primary" type="button">+ Add Key</button>
+      </div>
+      <div id="apiKeysList" class="api-keys-list"></div>
+    </div>
+  </div>
+</body>
+</html>
